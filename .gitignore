@@ -1,0 +1,13 @@
+# Compilados y configuración local de Eclipse
+build/
+.settings/
+.classpath
+.project
+*.class
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Conservar librerías del proyecto (mysql-connector-j, jstl, etc.)
+!src/main/webapp/WEB-INF/lib/*.jar
