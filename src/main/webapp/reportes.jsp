@@ -339,6 +339,27 @@ body {
 							</a>
 
 						</div>
+						
+						<div>
+							<%
+						    String errorReporte = (String) request.getAttribute("errorReporte");
+						    if (errorReporte != null) {
+						%>
+												<div class="col-12">
+													<div class="alert alert-danger alert-dismissible fade show"
+														role="alert">
+														<i class="bi bi-exclamation-triangle-fill"></i>
+														<%= errorReporte %>
+						
+														<button type="button" class="btn-close" data-bs-dismiss="alert"
+															aria-label="Cerrar"></button>
+													</div>
+												</div>
+												<%
+						    }
+						%>
+							
+						</div>
 					</form>
 				</section>
 
