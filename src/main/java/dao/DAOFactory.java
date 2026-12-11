@@ -1,6 +1,7 @@
 package dao;
 
 import interfaces.LoginInterface;
+import interfaces.ReportesInterface;
 
 public abstract class DAOFactory {
 	
@@ -10,6 +11,8 @@ public abstract class DAOFactory {
 	public static final int AZURE_COSMOS = 4;
 	
 	public abstract LoginInterface getLogin();
+	
+    public abstract ReportesInterface getReportes();
 	
 	public static DAOFactory getDaoFactory(int tipo) {
 		switch (tipo) {
