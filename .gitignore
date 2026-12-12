@@ -1,13 +1,30 @@
-# Compilados y configuración local de Eclipse
-build/
+# Eclipse metadata & local IDE configs (evita choques de rutas JDK/Tomcat)
+.metadata/
 .settings/
 .classpath
 .project
-*.class
+*.launch
+.recommenders/
+.apt_generated/
+.factorypath
 
-# Archivos del sistema operativo
+# Compilados y empaquetados
+build/
+bin/
+target/
+*.class
+*.war
+*.ear
+*.jar
+!src/main/webapp/WEB-INF/lib/*.jar
+
+# Logs y temporales
+*.log
+*.tmp
+*.bak
+*~
+
+# Sistema Operativo
 .DS_Store
 Thumbs.db
-
-# Conservar librerías del proyecto (mysql-connector-j, jstl, etc.)
-!src/main/webapp/WEB-INF/lib/*.jar
+desktop.ini
