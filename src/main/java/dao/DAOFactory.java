@@ -23,6 +23,8 @@ public abstract class DAOFactory {
     public abstract PedidoInterface getPedidoDAO();
     public abstract ReporteInterface getReporteDAO();
 	
+    public abstract ReportesInterface getReportes();
+	
 	public static DAOFactory getDaoFactory(int tipo) {
 		switch (tipo) {
 		case MYSQL: return new MySQLDAOFactory();
