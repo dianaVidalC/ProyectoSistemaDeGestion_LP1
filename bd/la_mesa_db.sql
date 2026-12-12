@@ -187,3 +187,41 @@ END //
 
 DELIMITER ;
 Select * from receipts;
+
+
+-- REPORTES
+
+DELIMITER //
+
+CREATE PROCEDURE sp_top_selling_dishes(
+    IN p_start_date DATE,
+    IN p_end_date DATE
+)
+BEGIN
+
+    SELECT
+        d.name AS dish_name,
+        SUM(od.quantity) AS units_sold,
+        SUM(od.line_total) AS total_revenue
+
+    FROM order_details od
+
+    INNER JOIN orders o
+        ON od.order_id = o.order_id
+
+    INNER JOIN dishes d
+        ON od.dish_id = d.dish_id
+
+    WHERE o.status = 'Pagado'
+      AND DATE(o.order_date)
+          BETWEEN p_start_date AND p_end_date
+
+    GROUP BY d.dish_id, d.name
+
+    ORDER BY units_sold DESC
+
+    LIMIT 5;
+
+END //
+
+DELIMITER ;
