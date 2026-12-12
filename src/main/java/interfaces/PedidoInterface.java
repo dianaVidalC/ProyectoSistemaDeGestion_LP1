@@ -14,4 +14,6 @@ public interface PedidoInterface {
 	String registrarPedidoYComprobante(Pedido pedido, Comprobante comprobante);
 
 	int guardarPedidoEnAtencion(Pedido pedido);
+	
+	int obtenerIdEmpleadoPorUsername(String username);
 }
