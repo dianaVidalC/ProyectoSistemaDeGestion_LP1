@@ -1,9 +1,14 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%
     if (session.getAttribute("username") == null) {
-        response.sendRedirect("login.jsp");
+        response.sendRedirect(request.getContextPath() + "/login.jsp");
         return;
     }
+    String nombre = java.util.Objects.toString(session.getAttribute("name"), "")
+            .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    String rol = java.util.Objects.toString(session.getAttribute("rol"), "");
+    boolean administrador = "Administrador".equalsIgnoreCase(rol);
+    boolean cajero = "Cajero".equalsIgnoreCase(rol);
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -11,83 +16,57 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inicio | La Mesa</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <jsp:include page="/includes/topbar.jsp">
+        <jsp:param name="soloRecursos" value="true" />
+    </jsp:include>
 </head>
-<body class="bg-light">
-
-<div class="d-flex">
-    <!-- Sidebar compartido -->
-    <jsp:include page="includes/sidebar.jsp">
+<body class="mesa-pagina bg-surface text-on-surface font-body antialiased">
+  <div class="mesa-marco min-h-screen flex flex-col lg:flex-row">
+    <jsp:include page="/includes/sidebar.jsp">
         <jsp:param name="activePage" value="home" />
     </jsp:include>
-
-    <!-- Contenido principal -->
-    <div class="flex-grow-1 d-flex flex-column min-vh-100">
-        <!-- Topbar compartido -->
-        <jsp:include page="includes/topbar.jsp">
-            <jsp:param name="pageTitle" value="Panel Principal" />
-        </jsp:include>
-
-        <main class="p-4">
-            <div class="mb-4">
-                <h4 class="fw-bold mb-1">Bienvenido, <%= session.getAttribute("name") %></h4>
-                <p class="text-muted mb-0">Selecciona un módulo para comenzar a trabajar en el sistema.</p>
-            </div>
-
-            <div class="row g-4">
-                <!-- Card POS -->
-                <div class="col-md-4">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center mb-3">
-                                <div class="bg-warning bg-opacity-25 text-warning p-3 rounded-3 me-3">
-                                    <i class="bi bi-receipt fs-4"></i>
-                                </div>
-                                <h5 class="card-title mb-0 fw-semibold">Registro de Pedido</h5>
-                            </div>
-                            <p class="card-text text-muted small">Toma pedidos por mesa, calcula IGV y genera comprobantes de pago.</p>
-                            <a href="pos.jsp" class="btn btn-dark btn-sm">Ir al POS</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card Platos -->
-                <div class="col-md-4">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center mb-3">
-                                <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-3 me-3">
-                                    <i class="bi bi-egg-fried fs-4"></i>
-                                </div>
-                                <h5 class="card-title mb-0 fw-semibold">Mantenimiento de Platos</h5>
-                            </div>
-                            <p class="card-text text-muted small">Administra la carta, precios, categorías y disponibilidad de platos.</p>
-                            <a href="platos.jsp" class="btn btn-dark btn-sm">Gestionar Platos</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card Reportes -->
-                <div class="col-md-4">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center mb-3">
-                                <div class="bg-success bg-opacity-10 text-success p-3 rounded-3 me-3">
-                                    <i class="bi bi-bar-chart-line fs-4"></i>
-                                </div>
-                                <h5 class="card-title mb-0 fw-semibold">Reportes de Ventas</h5>
-                            </div>
-                            <p class="card-text text-muted small">Consulta ingresos por rango de fechas y los platos más vendidos.</p>
-                            <a href="reportes.jsp" class="btn btn-dark btn-sm">Ver Reportes</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
+    <div class="flex-1 flex flex-col min-w-0">
+      <jsp:include page="/includes/topbar.jsp">
+          <jsp:param name="soloRecursos" value="false" />
+          <jsp:param name="pageTitle" value="Panel Principal" />
+      </jsp:include>
+      <main class="flex-1 p-6 flex flex-col gap-5">
+        <div class="flex flex-col gap-1">
+          <h2 class="font-headline text-headline-lg">Bienvenido, <%= nombre %></h2>
+          <p class="text-body-md text-on-surface-variant">Selecciona un módulo para comenzar a trabajar en el sistema.</p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <section class="bg-surface-card rounded-md border border-outline shadow-sm p-4 flex flex-col gap-4">
+            <h2 class="font-title text-title-md flex items-center gap-3">
+              <span class="material-symbols-outlined rounded bg-primary-container text-on-primary-container p-2" aria-hidden="true">receipt_long</span>
+              Registro de Pedido
+            </h2>
+            <p class="text-body-md text-on-surface-variant">Toma pedidos por mesa, calcula IGV y genera comprobantes de pago.</p>
+            <a href="<%= request.getContextPath() %>/pedido.jsp" class="self-start mt-auto rounded bg-primary text-on-primary hover:bg-primary-hover px-4 py-2 font-label text-label-lg no-underline">Ir al POS</a>
+          </section>
+          <% if (administrador) { %>
+          <section class="bg-surface-card rounded-md border border-outline shadow-sm p-4 flex flex-col gap-4">
+            <h2 class="font-title text-title-md flex items-center gap-3">
+              <span class="material-symbols-outlined rounded bg-primary-container text-on-primary-container p-2" aria-hidden="true">lunch_dining</span>
+              Mantenimiento de Platos
+            </h2>
+            <p class="text-body-md text-on-surface-variant">Administra la carta, precios, categorías y disponibilidad de platos.</p>
+            <a href="<%= request.getContextPath() %>/platos.jsp" class="self-start mt-auto rounded bg-primary text-on-primary hover:bg-primary-hover px-4 py-2 font-label text-label-lg no-underline">Gestionar Platos</a>
+          </section>
+          <% } %>
+          <% if (administrador || cajero) { %>
+          <section class="bg-surface-card rounded-md border border-outline shadow-sm p-4 flex flex-col gap-4">
+            <h2 class="font-title text-title-md flex items-center gap-3">
+              <span class="material-symbols-outlined rounded bg-primary-container text-on-primary-container p-2" aria-hidden="true">bar_chart</span>
+              Reportes de Ventas
+            </h2>
+            <p class="text-body-md text-on-surface-variant">Consulta ingresos por rango de fechas y los platos más vendidos.</p>
+            <a href="<%= request.getContextPath() %>/reportes.jsp" class="self-start mt-auto rounded bg-primary text-on-primary hover:bg-primary-hover px-4 py-2 font-label text-label-lg no-underline">Ver Reportes</a>
+          </section>
+          <% } %>
+        </div>
+      </main>
     </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </div>
 </body>
 </html>
