@@ -1,7 +1,4 @@
-
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
-
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.*"%>
 <%@ page import="java.text.DecimalFormat"%>
 
@@ -9,7 +6,6 @@
     // Formato monetario
     public String moneda(Object valor) {
         if (valor == null) return "0.00";
-
         try {
             return new DecimalFormat("#,##0.00")
                 .format(Double.parseDouble(valor.toString()));
@@ -21,7 +17,6 @@
     // Evitar que los datos se interpreten como HTML
     public String escapar(Object valor) {
         if (valor == null) return "";
-
         return valor.toString()
             .replace("&", "&amp;")
             .replace("<", "&lt;")
@@ -79,11 +74,12 @@
         unidadesPlato = platoMasVendido.get("units_sold");
         totalPlato = platoMasVendido.get("total_revenue");
     }
+
+    String errorReporte = (String) request.getAttribute("errorReporte");
 %>
 
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -461,124 +457,97 @@
 
                                 porcentaje = Math.max(0, Math.min(100, porcentaje));
                     %>
-
-						<div class="ranking-item">
-
-							<div class="ranking-info">
-
-								<span class="ranking-name"> <%= posicion %>. <%= nombre %>
-								</span> <span> <%= escapar(unidades) %> unid. • S/. <%= moneda(total) %>
-								</span>
-
-							</div>
-
-							<div class="progress">
-								<div class="progress-bar" style="width:<%= porcentaje %>%">
-								</div>
-							</div>
-
-						</div>
-
-						<%
-                                posicion++;
-                            }
+                        <div class="flex flex-col gap-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-label text-label-md text-on-surface"><%= posicion %>. <%= nombre %></span>
+                                <span class="font-body text-body-sm text-on-surface-variant tabular-nums">
+                                    <%= escapar(unidades) %> unid. <span aria-hidden="true">•</span> S/. <%= moneda(total) %>
+                                </span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-surface-muted overflow-hidden">
+                                <div class="h-full rounded-full bg-primary" style="width: <%= porcentaje %>%"></div>
+                            </div>
+                        </div>
+                    <%
+                            posicion++;
                         }
-                    %>
+                    } %>
+                </div>
+            </section>
 
-					</div>
-				</section>
+            <!-- DETALLE DE VENTAS -->
+            <section class="bg-surface-card rounded-md border border-outline shadow-sm overflow-hidden">
+                <header class="px-5 py-4 border-b border-outline flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-title text-title-lg text-on-surface">Detalle de Ventas</h2>
+                        <p class="font-body text-body-sm text-on-surface-variant mt-1">Últimos comprobantes emitidos</p>
+                    </div>
+                </header>
 
-				<!-- DETALLE DE VENTAS -->
-				<section class="report-card">
-
-					<div class="report-header">
-
-						<h5 class="report-title mb-0">Detalle de Ventas</h5>
-
-						<span class="report-subtitle"> Últimos comprobantes
-							emitidos </span>
-
-					</div>
-
-					<div class="table-responsive">
-
-						<table class="table table-hover">
-
-							<thead>
-								<tr>
-									<th>Comprobante</th>
-									<th>Hora</th>
-									<th>Mesa</th>
-									<th>Mozo / Cajero</th>
-									<th>Método de Pago</th>
-									<th class="text-end">Total (S/.)</th>
-									<th class="text-center">Estado</th>
-								</tr>
-							</thead>
-
-							<tbody>
-
-								<%
-                                if (detalleVentas.isEmpty()) {
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-surface border-b border-outline">
+                                <th scope="col" class="px-5 py-3.5 font-label text-label-md text-on-surface-variant">Comprobante</th>
+                                <th scope="col" class="px-5 py-3.5 font-label text-label-md text-on-surface-variant">Hora</th>
+                                <th scope="col" class="px-5 py-3.5 font-label text-label-md text-on-surface-variant">Mesa</th>
+                                <th scope="col" class="px-5 py-3.5 font-label text-label-md text-on-surface-variant">Mozo / Cajero</th>
+                                <th scope="col" class="px-5 py-3.5 font-label text-label-md text-on-surface-variant">Método de Pago</th>
+                                <th scope="col" class="px-5 py-3.5 font-label text-label-md text-on-surface-variant text-right">Total (S/.)</th>
+                                <th scope="col" class="px-5 py-3.5 font-label text-label-md text-on-surface-variant text-center">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline">
+                            <% if (detalleVentas.isEmpty()) { %>
+                                <tr>
+                                    <td colspan="7" class="px-5 py-8 text-center font-body text-body-md text-on-surface-variant">
+                                        No hay comprobantes para mostrar.
+                                    </td>
+                                </tr>
+                            <% } else {
+                                for (Map<String, Object> venta : detalleVentas) {
+                                    String estado = venta.get("status") == null
+                                        ? "" : venta.get("status").toString();
+                                    boolean pagado = estado.equalsIgnoreCase("Pagado");
+                                    String claseEstado = pagado
+                                        ? "bg-success-container text-on-success-container"
+                                        : "bg-surface-muted text-on-surface-muted";
                             %>
-
-								<tr>
-									<td colspan="7" class="text-center text-muted py-4">No hay
-										comprobantes para mostrar.</td>
-								</tr>
-
-								<%
-                                } else {
-
-                                    for (Map<String, Object> venta : detalleVentas) {
-
-                                        String estado = venta.get("status") == null
-                                            ? "" : venta.get("status").toString();
-
-                                        String claseEstado = estado.equalsIgnoreCase("Pagado")
-                                            ? "badge-pagado" : "badge-pendiente";
-                            %>
-
-								<tr>
-
-									<td class="fw-semibold"><%= escapar(venta.get("receipt_number")) %>
-									</td>
-
-									<td><%= escapar(venta.get("sale_time")) %></td>
-
-									<td><%= escapar(venta.get("table_number")) %></td>
-
-									<td><%= escapar(venta.get("employee_name")) %></td>
-
-									<td><%= escapar(venta.get("payment_method")) %></td>
-
-									<td class="text-end fw-semibold">S/. <%= moneda(venta.get("total_amount")) %>
-									</td>
-
-									<td class="text-center"><span class="<%= claseEstado %>">
-											<%= escapar(estado) %>
-									</span></td>
-
-								</tr>
-
-								<%
-                                    }
+                                <tr class="hover:bg-surface transition-colors">
+                                    <td class="px-5 py-3.5 font-label text-label-md text-on-surface tabular-nums">
+                                        <%= escapar(venta.get("receipt_number")) %>
+                                    </td>
+                                    <td class="px-5 py-3.5 font-body text-body-md text-on-surface-variant">
+                                        <%= escapar(venta.get("sale_time")) %>
+                                    </td>
+                                    <td class="px-5 py-3.5 font-body text-body-md text-on-surface">
+                                        <%= escapar(venta.get("table_number")) %>
+                                    </td>
+                                    <td class="px-5 py-3.5 font-body text-body-md text-on-surface">
+                                        <%= escapar(venta.get("employee_name")) %>
+                                    </td>
+                                    <td class="px-5 py-3.5 font-body text-body-md text-on-surface">
+                                        <%= escapar(venta.get("payment_method")) %>
+                                    </td>
+                                    <td class="px-5 py-3.5 text-right font-label text-label-md text-on-surface tabular-nums">
+                                        S/. <%= moneda(venta.get("total_amount")) %>
+                                    </td>
+                                    <td class="px-5 py-3.5 text-center">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm <%= claseEstado %>">
+                                            <%= escapar(estado) %>
+                                        </span>
+                                    </td>
+                                </tr>
+                            <%
                                 }
-                            %>
+                            } %>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-							</tbody>
-
-						</table>
-
-					</div>
-				</section>
-
-			</main>
-		</div>
-	</div>
-
-	<script
-		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
+        </main>
+    </div>
+</div>
 </body>
 </html>
