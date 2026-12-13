@@ -89,22 +89,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Reportes de Ventas | La Mesa</title>
-
-<link
-	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-	rel="stylesheet">
-
-<link
-	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-	rel="stylesheet">
+	
+<jsp:include page="/includes/topbar.jsp">
+    <jsp:param name="soloRecursos" value="true" />
+</jsp:include>
 
 <style>
-body {
-	background: #f5f6f8;
-	font-family: Arial, sans-serif;
-	color: #263238;
-}
-
 .main-content {
 	min-width: 0;
 	flex: 1;
@@ -284,23 +274,24 @@ body {
 </style>
 </head>
 
-<body>
+<body class="mesa-pagina bg-surface text-on-surface font-body antialiased">
 
-	<div class="d-flex">
+	<div class="mesa-marco min-h-screen flex flex-col lg:flex-row">
 
 		<!-- SIDEBAR -->
-		<jsp:include page="includes/sidebar.jsp">
+		<jsp:include page="/includes/sidebar.jsp">
 			<jsp:param name="activePage" value="reportes" />
 		</jsp:include>
 
-		<div class="main-content d-flex flex-column min-vh-100">
+		<div class="main-content flex-1 flex flex-col min-w-0">
 
 			<!-- TOPBAR -->
-			<jsp:include page="includes/topbar.jsp">
+			<jsp:include page="/includes/topbar.jsp">
+				<jsp:param name="soloRecursos" value="false" />
 				<jsp:param name="pageTitle" value="Reportes de Ventas" />
 			</jsp:include>
 
-			<main class="page-content">
+			<main class="page-content flex-1">
 
 				<!-- FILTROS -->
 				<section class="filter-card mb-4 no-print">

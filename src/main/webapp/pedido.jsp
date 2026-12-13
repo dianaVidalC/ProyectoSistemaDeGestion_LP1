@@ -28,12 +28,11 @@ String nombreCompleto = (nombreUsuario != null ? nombreUsuario : "") + " "
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Registro de Pedido (POS) | La Mesa</title>
-<link
-	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-	rel="stylesheet">
-<link
-	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-	rel="stylesheet">
+
+<jsp:include page="/includes/topbar.jsp">
+	<jsp:param name="soloRecursos" value="true" />
+</jsp:include>
+
 <style>
 .plato-img {
 	height: 130px;
@@ -47,18 +46,16 @@ String nombreCompleto = (nombreUsuario != null ? nombreUsuario : "") + " "
 }
 </style>
 </head>
-<body class="bg-light">
-
-	<div class="d-flex">
-		<!-- Sidebar compartido -->
-		<jsp:include page="includes/sidebar.jsp">
+<body
+	class="mesa-pagina bg-surface text-on-surface font-body antialiased">
+	<div class="mesa-marco min-h-screen flex flex-col lg:flex-row">
+		<jsp:include page="/includes/sidebar.jsp">
 			<jsp:param name="activePage" value="pos" />
 		</jsp:include>
 
-		<!-- Contenido principal -->
-		<div class="flex-grow-1 d-flex flex-column min-vh-100">
-			<!-- Topbar compartido -->
-			<jsp:include page="includes/topbar.jsp">
+		<div class="flex-1 flex flex-col min-w-0">
+			<jsp:include page="/includes/topbar.jsp">
+				<jsp:param name="soloRecursos" value="false" />
 				<jsp:param name="pageTitle" value="Registro de Pedido (POS)" />
 			</jsp:include>
 
