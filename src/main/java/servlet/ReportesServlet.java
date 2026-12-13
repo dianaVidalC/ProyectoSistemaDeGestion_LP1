@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 import dao.DAOFactory;
-import interfaces.ReportesInterface;
+import interfaces.ReporteInterface;
 
 @WebServlet("/ReportesServlet")
 
@@ -47,7 +47,7 @@ public class ReportesServlet extends HttpServlet {
 			throw new ServletException("No se pudo obtener DAOFactory.");
 		}
 
-		ReportesInterface reportesInterface = dao.getReportes();
+		ReporteInterface reporteInterface = dao.getReporteDAO();
 
 		try {
 
@@ -80,13 +80,13 @@ public class ReportesServlet extends HttpServlet {
 				return;
 			}
 
-			BigDecimal ventasDia = reportesInterface.obtenerVentasPeriodo(fechaDesde, fechaHasta);
+			BigDecimal ventasDia = reporteInterface.obtenerVentasPeriodo(fechaDesde, fechaHasta);
 
 			if (ventasDia == null) {
 				ventasDia = BigDecimal.ZERO;
 			}
 
-			Map<String, Object> resumen = reportesInterface.obtenerResumenPedidos(fechaDesde, fechaHasta);
+			Map<String, Object> resumen = reporteInterface.obtenerResumenPedidos(fechaDesde, fechaHasta);
 
 			if (resumen == null) {
 				resumen = new HashMap<>();
@@ -104,7 +104,7 @@ public class ReportesServlet extends HttpServlet {
 
 			request.setAttribute("pedidosParaLlevar", pedidosParaLlevar);
 
-			List<Map<String, Object>> ranking = reportesInterface.obtenerRankingPlatos(fechaDesde, fechaHasta);
+			List<Map<String, Object>> ranking = reporteInterface.obtenerRankingPlatos(fechaDesde, fechaHasta);
 
 			if (ranking == null) {
 				ranking = new ArrayList<>();
@@ -140,7 +140,7 @@ public class ReportesServlet extends HttpServlet {
 
 			request.setAttribute("platoMasVendido", platoMasVendido);
 
-			List<Map<String, Object>> detalleVentas = reportesInterface.obtenerDetalleVentas(fechaDesde, fechaHasta);
+			List<Map<String, Object>> detalleVentas = reporteInterface.obtenerDetalleVentas(fechaDesde, fechaHasta);
 
 			if (detalleVentas == null) {
 				detalleVentas = new ArrayList<>();
