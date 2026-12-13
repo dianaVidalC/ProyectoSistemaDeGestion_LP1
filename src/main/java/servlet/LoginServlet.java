@@ -59,7 +59,7 @@ public class LoginServlet extends HttpServlet {
 			session.setAttribute("lastname", usuario.getApellidos());
 			session.setAttribute("rol", usuario.getRolname());
 			session.setAttribute("username", usuario.getUsername());
-			session.setMaxInactiveInterval(120);
+			session.setMaxInactiveInterval(1800);
 			
 			request.getRequestDispatcher("home.jsp").forward(request, response);
 		} else {
