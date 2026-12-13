@@ -81,150 +81,381 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reportes de Ventas - La Mesa POS</title>
-    <jsp:include page="/includes/topbar.jsp">
-        <jsp:param name="soloRecursos" value="true" />
-    </jsp:include>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Reportes de Ventas | La Mesa</title>
+	
+<jsp:include page="/includes/topbar.jsp">
+    <jsp:param name="soloRecursos" value="true" />
+</jsp:include>
+
+<style>
+.main-content {
+	min-width: 0;
+	flex: 1;
+}
+
+.page-content {
+	padding: 25px;
+}
+
+.filter-card, .kpi-card, .report-card {
+	background: white;
+	border: 1px solid #edf0f2;
+	border-radius: 13px;
+	box-shadow: 0 2px 7px rgba(0, 0, 0, .04);
+}
+
+.filter-card {
+	padding: 18px;
+}
+
+.kpi-card {
+	padding: 20px;
+	height: 100%;
+}
+
+.kpi-title {
+	font-size: 12px;
+	color: #64748b;
+	margin-bottom: 18px;
+}
+
+.kpi-value {
+	font-size: 27px;
+	font-weight: 750;
+	color: #172337;
+}
+
+.kpi-icon {
+	width: 38px;
+	height: 38px;
+	border-radius: 9px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+}
+
+.icon-red {
+	background: #fce8e8;
+	color: #b91c22;
+}
+
+.icon-yellow {
+	background: #fff3cd;
+	color: #a87900;
+}
+
+.report-card {
+	overflow: hidden;
+	margin-bottom: 22px;
+}
+
+.report-header {
+	padding: 20px 18px 12px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.report-title {
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.report-subtitle {
+	font-size: 12px;
+	color: #64748b;
+}
+
+.ranking-body {
+	padding: 10px 18px 20px;
+}
+
+.ranking-item {
+	margin-bottom: 15px;
+}
+
+.ranking-info {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 7px;
+	font-size: 12px;
+}
+
+.ranking-name {
+	font-weight: 600;
+}
+
+.progress {
+	height: 11px;
+	background: #edf0f2;
+	border-radius: 20px;
+}
+
+.progress-bar {
+	background: linear-gradient(90deg, #b91c22, #df5555);
+	border-radius: 20px;
+}
+
+.table {
+	margin-bottom: 0;
+}
+
+.table thead th {
+	background: #f8fafc;
+	color: #64748b;
+	font-size: 11px;
+	padding: 13px 15px;
+	white-space: nowrap;
+}
+
+.table tbody td {
+	font-size: 12px;
+	padding: 15px;
+	vertical-align: middle;
+	white-space: nowrap;
+}
+
+.btn-red {
+	background: #b91c22;
+	color: white;
+	border: none;
+}
+
+.btn-red:hover {
+	background: #991b1b;
+	color: white;
+}
+
+.badge-pagado {
+	background: #dcfce7;
+	color: #15803d;
+	padding: 5px 11px;
+	border-radius: 20px;
+	font-size: 10px;
+	font-weight: bold;
+}
+
+.badge-pendiente {
+	background: #fff3cd;
+	color: #946200;
+	padding: 5px 11px;
+	border-radius: 20px;
+	font-size: 10px;
+	font-weight: bold;
+}
+
+@media ( max-width :768px) {
+	.page-content {
+		padding: 14px;
+	}
+	.kpi-value {
+		font-size: 22px;
+	}
+	.ranking-info {
+		flex-direction: column;
+	}
+}
+
+@media print {
+	.no-print {
+		display: none !important;
+	}
+}
+</style>
 </head>
 
 <body class="mesa-pagina bg-surface text-on-surface font-body antialiased">
-<div class="mesa-marco min-h-screen flex flex-col lg:flex-row">
 
-    <!-- SIDEBAR -->
-    <jsp:include page="/includes/sidebar.jsp">
-        <jsp:param name="activePage" value="reportes" />
-    </jsp:include>
+	<div class="mesa-marco min-h-screen flex flex-col lg:flex-row">
 
-    <div class="flex-1 flex flex-col min-w-0">
+		<!-- SIDEBAR -->
+		<jsp:include page="/includes/sidebar.jsp">
+			<jsp:param name="activePage" value="reportes" />
+		</jsp:include>
 
-        <!-- TOPBAR -->
-        <jsp:include page="/includes/topbar.jsp">
-            <jsp:param name="soloRecursos" value="false" />
-            <jsp:param name="pageTitle" value="Reportes de Ventas" />
-        </jsp:include>
+		<div class="main-content flex-1 flex flex-col min-w-0">
 
-        <main class="flex-1 p-6 flex flex-col gap-5">
+			<!-- TOPBAR -->
+			<jsp:include page="/includes/topbar.jsp">
+				<jsp:param name="soloRecursos" value="false" />
+				<jsp:param name="pageTitle" value="Reportes de Ventas" />
+			</jsp:include>
 
-            <!-- FILTROS -->
-            <section class="bg-surface-card rounded-md border border-outline shadow-sm p-4 no-print">
-                <form action="ReportesServlet" method="get"
-                      class="flex flex-wrap items-end gap-4"
-                      aria-label="Filtros de reportes de ventas">
+			<main class="page-content flex-1">
 
-                    <div class="flex flex-col gap-1.5 flex-1 min-w-[180px]">
-                        <label for="fechaDesde" class="font-label text-label-md text-on-surface-variant">Desde:</label>
-                        <input id="fechaDesde" type="date" name="fechaDesde"
-                               value="<%= escapar(fechaDesde) %>" required
-                               class="w-full rounded bg-surface border border-outline-strong px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
-                    </div>
+				<!-- FILTROS -->
+				<section class="filter-card mb-4 no-print">
 
-                    <div class="flex flex-col gap-1.5 flex-1 min-w-[180px]">
-                        <label for="fechaHasta" class="font-label text-label-md text-on-surface-variant">Hasta:</label>
-                        <input id="fechaHasta" type="date" name="fechaHasta"
-                               value="<%= escapar(fechaHasta) %>" required
-                               class="w-full rounded bg-surface border border-outline-strong px-3 py-2 text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
-                    </div>
+					<form action="ReportesServlet" method="get"
+						class="row g-3 align-items-end">
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="submit"
-                                class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded bg-surface-card text-on-surface border border-outline-strong hover:bg-surface-muted transition-colors shadow-sm">
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_alt</span>
-                            <span class="font-label text-label-lg">Aplicar</span>
-                        </button>
+						<div class="col-md-3">
+							<label class="form-label small fw-semibold"> Desde: </label> <input
+								type="date" name="fechaDesde"
+								class="form-control form-control-sm"
+								value="<%= escapar(fechaDesde) %>" required>
+						</div>
 
-                        <a href="ReportesServlet?exportar=pdf&amp;fechaDesde=<%= escapar(fechaDesde) %>&amp;fechaHasta=<%= escapar(fechaHasta) %>"
-                           class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors shadow-sm">
-                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
-                            <span class="font-label text-label-lg">Exportar PDF</span>
-                        </a>
-                    </div>
-                </form>
+						<div class="col-md-3">
+							<label class="form-label small fw-semibold"> Hasta: </label> <input
+								type="date" name="fechaHasta"
+								class="form-control form-control-sm"
+								value="<%= escapar(fechaHasta) %>" required>
+						</div>
 
-                <% if (errorReporte != null) { %>
-                    <div role="alert" class="mt-4 rounded bg-error-container text-on-error-container p-3">
-                        <span class="material-symbols-outlined align-middle mr-1" aria-hidden="true">error</span>
-                        <%= escapar(errorReporte) %>
-                    </div>
-                <% } %>
-            </section>
+						<div class="col-md-2">
+							<button class="btn btn-outline-secondary btn-sm w-100"
+								type="submit">
+								<i class="bi bi-funnel"></i> Aplicar
+							</button>
+						</div>
 
-            <!-- INDICADORES -->
-            <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+						<div class="col-md-4 text-md-end">
 
-                <article class="bg-surface-card rounded-md border border-outline shadow-sm p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="font-label text-label-md text-on-surface-variant">Ventas del Día (S/.)</span>
-                        <span class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
-                            <span class="material-symbols-outlined" aria-hidden="true">payments</span>
-                        </span>
-                    </div>
-                    <p class="mt-4 font-headline text-headline-lg text-on-surface tabular-nums">
-                        S/. <%= moneda(ventasDia) %>
-                    </p>
-                </article>
+							<a
+								href="ReportesServlet?exportar=pdf&fechaDesde=<%= escapar(fechaDesde) %>&fechaHasta=<%= escapar(fechaHasta) %>"
+								class="btn btn-red btn-sm"> <i class="bi bi-file-pdf"></i>
+								Exportar PDF
 
-                <article class="bg-surface-card rounded-md border border-outline shadow-sm p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="font-label text-label-md text-on-surface-variant">Pedidos Atendidos</span>
-                        <span class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
-                            <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
-                        </span>
-                    </div>
-                    <p class="mt-4 font-headline text-headline-lg text-on-surface tabular-nums">
-                        <%= pedidosAtendidos == null ? 0 : pedidosAtendidos %>
-                    </p>
-                    <p class="mt-1 font-body text-body-sm text-on-surface-variant">
-                        <%= mesasAtendidas == null ? 0 : mesasAtendidas %> mesas
-                        <span aria-hidden="true">•</span>
-                        <%= pedidosParaLlevar == null ? 0 : pedidosParaLlevar %> para llevar
-                    </p>
-                </article>
+							</a>
 
-                <article class="bg-surface-card rounded-md border border-outline shadow-sm p-5">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="font-label text-label-md text-on-surface-variant">Plato Más Vendido</span>
-                        <span class="w-10 h-10 rounded bg-warning-container text-on-warning-container flex items-center justify-center">
-                            <span class="material-symbols-outlined" aria-hidden="true">emoji_events</span>
-                        </span>
-                    </div>
-                    <h2 class="mt-4 font-title text-title-lg text-on-surface"><%= nombrePlato %></h2>
-                    <p class="mt-1 font-body text-body-sm text-on-surface-variant">
-                        <%= escapar(unidadesPlato) %> unidades
-                        <span aria-hidden="true">•</span>
-                        S/. <%= moneda(totalPlato) %>
-                    </p>
-                </article>
-            </section>
+						</div>
+						
+						<div>
+							<%
+						    String errorReporte = (String) request.getAttribute("errorReporte");
+						    if (errorReporte != null) {
+						%>
+												<div class="col-12">
+													<div class="alert alert-danger alert-dismissible fade show"
+														role="alert">
+														<i class="bi bi-exclamation-triangle-fill"></i>
+														<%= errorReporte %>
+						
+														<button type="button" class="btn-close" data-bs-dismiss="alert"
+															aria-label="Cerrar"></button>
+													</div>
+												</div>
+												<%
+						    }
+						%>
+							
+						</div>
+					</form>
+				</section>
 
-            <!-- RANKING DE PLATOS -->
-            <section class="bg-surface-card rounded-md border border-outline shadow-sm overflow-hidden">
-                <header class="px-5 py-4 border-b border-outline flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="font-title text-title-lg text-on-surface">Ranking de Platos Más Vendidos</h2>
-                        <p class="font-body text-body-sm text-on-surface-variant mt-1">
-                            Unidades vendidas y monto acumulado en Soles
-                        </p>
-                    </div>
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
-                        Top 5 de la carta
-                    </span>
-                </header>
 
-                <div class="p-5 flex flex-col gap-5">
-                    <% if (rankingPlatos.isEmpty()) { %>
-                        <p class="py-5 text-center font-body text-body-md text-on-surface-variant">
-                            No existen ventas registradas.
-                        </p>
-                    <% } else {
-                        int posicion = 1;
-                        for (Map<String, Object> plato : rankingPlatos) {
-                            String nombre = escapar(plato.get("dish_name"));
-                            Object unidades = plato.get("units_sold");
-                            Object total = plato.get("total_revenue");
-                            double porcentaje = numero(plato.get("porcentaje"));
-                            porcentaje = Math.max(0, Math.min(100, porcentaje));
+				<section class="row g-3 mb-4">
+
+					<div class="col-lg-4 col-md-6">
+						<div class="kpi-card">
+
+							<div class="d-flex justify-content-between">
+								<span class="kpi-title">Ventas del Día (S/.)</span>
+								<div class="kpi-icon icon-red">
+									<i class="bi bi-cash-stack"></i>
+								</div>
+							</div>
+
+							<div class="kpi-value">
+								S/.
+								<%= moneda(ventasDia) %>
+							</div>
+
+						</div>
+					</div>
+
+					<div class="col-lg-4 col-md-6">
+						<div class="kpi-card">
+
+							<div class="d-flex justify-content-between">
+								<span class="kpi-title">Pedidos Atendidos</span>
+								<div class="kpi-icon icon-red">
+									<i class="bi bi-receipt"></i>
+								</div>
+							</div>
+
+							<div class="d-flex justify-content-between align-items-end">
+
+								<div class="kpi-value">
+									<%= pedidosAtendidos == null ? 0 : pedidosAtendidos %>
+								</div>
+
+								<small class="text-muted"> <%= mesasAtendidas == null ? 0 : mesasAtendidas %>
+									mesas • <%= pedidosParaLlevar == null ? 0 : pedidosParaLlevar %>
+									para llevar
+								</small>
+
+							</div>
+						</div>
+					</div>
+
+					<div class="col-lg-4 col-md-12">
+						<div class="kpi-card">
+
+							<div class="d-flex justify-content-between">
+								<span class="kpi-title">Plato Más Vendido</span>
+								<div class="kpi-icon icon-yellow">
+									<i class="bi bi-award"></i>
+								</div>
+							</div>
+
+							<h5 class="fw-bold mb-1">
+								<%= nombrePlato %>
+							</h5>
+
+							<small class="text-muted"> <%= escapar(unidadesPlato) %>
+								unidades • S/. <%= moneda(totalPlato) %>
+							</small>
+
+						</div>
+					</div>
+
+				</section>
+
+				<!-- RANKING -->
+				<section class="report-card">
+
+					<div class="report-header">
+						<div>
+							<h5 class="report-title">Ranking de Platos Más Vendidos</h5>
+							<p class="report-subtitle">Unidades vendidas y monto
+								acumulado en Soles</p>
+						</div>
+
+						<span class="text-danger small fw-semibold"> Top 5 de la
+							carta </span>
+					</div>
+
+					<div class="ranking-body">
+
+						<%
+                        if (rankingPlatos.isEmpty()) {
+                    %>
+
+						<div class="text-center text-muted py-4">No existen ventas
+							registradas.</div>
+
+						<%
+                        } else {
+
+                            int posicion = 1;
+
+                            for (Map<String, Object> plato : rankingPlatos) {
+
+                                String nombre = escapar(plato.get("dish_name"));
+                                Object unidades = plato.get("units_sold");
+                                Object total = plato.get("total_revenue");
+
+                                double porcentaje = numero(plato.get("porcentaje"));
+
+                                porcentaje = Math.max(0, Math.min(100, porcentaje));
                     %>
                         <div class="flex flex-col gap-2">
                             <div class="flex flex-wrap items-center justify-between gap-2">
