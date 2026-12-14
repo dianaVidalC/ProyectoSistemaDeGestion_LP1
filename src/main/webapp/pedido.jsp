@@ -307,4 +307,148 @@ String nombreCompleto = (nombreUsuario != null ? nombreUsuario : "") + " "
     }
 
     function cambiarCantidad(idPlato, delta) {
-        const item = carrito.
+    	const item = carrito.find(i => i.idPlato === idPlato);
+        if (!item) return;
+        item.cantidad += delta;
+        if (item.cantidad <= 0) {
+            carrito = carrito.filter(i => i.idPlato !== idPlato);
+        }
+        renderizarCarrito();
+    }
+
+    function eliminarItem(idPlato) {
+        carrito = carrito.filter(i => i.idPlato !== idPlato);
+        renderizarCarrito();
+    }
+
+    function renderizarCarrito() {
+        const contenedor = document.getElementById('carritoContenedor');
+        const contador = document.getElementById('contadorItems');
+
+        if (carrito.length === 0) {
+            contenedor.innerHTML = `
+                <div class="text-center text-on-surface-variant py-6 flex flex-col items-center gap-1">
+                    <span class="material-symbols-outlined text-[32px] opacity-60">shopping_cart</span>
+                    <span class="text-body-sm">Aún no hay platos en el pedido.</span>
+                </div>`;
+            contador.textContent = '0 ítems';
+            actualizarTotales(0);
+            return;
+        }
+
+        let html = '';
+        let total = 0;
+        let totalUnidades = 0;
+
+        carrito.forEach(item => {
+            const importe = item.precio * item.cantidad;
+            total += importe;
+            totalUnidades += item.cantidad;
+
+            html += `
+                <div class="flex justify-between items-center border-b border-outline py-2.5 gap-2">
+                    <div class="min-w-0">
+                        <div class="font-title text-body-sm text-on-surface truncate">\${item.nombre}</div>
+                        <div class="text-label-sm text-on-surface-variant">S/. \${item.precio.toFixed(2)} c/u</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button"
+                            class="w-7 h-7 rounded border border-outline-strong bg-surface-muted text-on-surface hover:bg-outline font-bold text-base leading-none flex items-center justify-center transition-colors"
+                            onclick="cambiarCantidad(\${item.idPlato}, -1)" title="Disminuir">−</button>
+                        <span class="font-title text-body-sm w-6 text-center tabular-nums">\${item.cantidad}</span>
+                        <button type="button"
+                            class="w-7 h-7 rounded border border-outline-strong bg-surface-muted text-on-surface hover:bg-outline font-bold text-base leading-none flex items-center justify-center transition-colors"
+                            onclick="cambiarCantidad(\${item.idPlato}, 1)" title="Aumentar">+</button>
+                        <span class="font-title text-body-sm tabular-nums text-right" style="min-width: 64px;">S/. \${importe.toFixed(2)}</span>
+                        <button type="button"
+                            class="w-7 h-7 rounded text-error hover:bg-error-container flex items-center justify-center transition-colors"
+                            onclick="eliminarItem(\${item.idPlato})" title="Quitar">
+                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                        </button>
+                    </div>
+                </div>`;
+        });
+
+        contenedor.innerHTML = html;
+        contador.textContent = totalUnidades + (totalUnidades === 1 ? ' ítem' : ' ítems');
+        actualizarTotales(total);
+    }
+
+    function actualizarTotales(total) {
+        const subtotal = total / 1.18;
+        const igv = total - subtotal;
+        document.getElementById('lblSubtotal').textContent = 'S/. ' + subtotal.toFixed(2);
+        document.getElementById('lblIgv').textContent = 'S/. ' + igv.toFixed(2);
+        document.getElementById('lblTotal').textContent = 'S/. ' + total.toFixed(2);
+    }
+
+    function mostrarAlerta(tipo, mensaje) {
+        const alerta = document.getElementById('alertaPos');
+        const texto = document.getElementById('alertaPosTexto');
+        const estilos = {
+            success: 'bg-success-container text-on-success-container',
+            warning: 'bg-warning-container text-on-warning-container',
+            danger:  'bg-error-container text-on-error-container'
+        };
+        alerta.className = 'rounded p-3 flex items-center justify-between gap-3 ' + (estilos[tipo] || estilos.danger);
+        texto.innerHTML = mensaje;
+    }
+
+    function ocultarAlerta() {
+        document.getElementById('alertaPos').classList.add('hidden');
+    }
+
+    async function enviarPedido(accion) {
+        if (carrito.length === 0) {
+            mostrarAlerta('warning', 'Agrega al menos un plato antes de continuar.');
+            return;
+        }
+
+        const params = new URLSearchParams();
+        params.append('accion', accion);
+        params.append('idMesa', document.getElementById('cboMesa').value);
+        params.append('tipoComprobante', document.getElementById('cboComprobante').value);
+        params.append('metodoPago', document.getElementById('cboMetodoPago').value);
+
+        carrito.forEach(item => {
+            params.append('idPlato', item.idPlato);
+            params.append('cantidad', item.cantidad);
+            params.append('precio', item.precio);
+        });
+
+        const btnCobrar = document.getElementById('btnCobrar');
+        const btnGuardar = document.getElementById('btnGuardar');
+        btnCobrar.disabled = true;
+        btnGuardar.disabled = true;
+
+        try {
+            const response = await fetch('PedidoServlet', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: params.toString()
+            });
+
+            const data = await response.json();
+
+            if (data.ok) {
+                let msg = data.mensaje;
+                if (data.comprobante) {
+                    msg += ' <strong>N.° Comprobante: ' + data.comprobante + '</strong>';
+                }
+                mostrarAlerta('success', msg);
+                carrito = [];
+                renderizarCarrito();
+            } else {
+                mostrarAlerta('danger', data.mensaje || 'No se pudo procesar el pedido.');
+            }
+        } catch (err) {
+            console.error(err);
+            mostrarAlerta('danger', 'Error de comunicación con el servidor.');
+        } finally {
+            btnCobrar.disabled = false;
+            btnGuardar.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>
